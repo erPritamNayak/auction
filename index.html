@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Auction Manager</title>
+  <style>
+    :root {
+      --bg: #070f1f;
+      --card: #0f1b32;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #16a34a;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #233555;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body {
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(72, 122, 212, 0.2) 0%, transparent 30%),
+        radial-gradient(circle at 15% 80%, rgba(40, 89, 173, 0.18) 0%, transparent 35%),
+        linear-gradient(180deg, #060d1b 0%, #081226 100%);
+      color: var(--text);
+      padding: 8px;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      height: calc(100dvh - 16px);
+      display: grid;
+      grid-template-rows: auto auto auto auto minmax(0, 1fr);
+      gap: 5px;
+    }
+    .panel {
+      background: linear-gradient(160deg, rgba(18, 32, 56, 0.92) 0%, rgba(12, 23, 43, 0.92) 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(3, 8, 20, 0.35);
+      padding: 8px;
+      min-height: 0;
+    }
+    .auction-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .desk-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .desk-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #172642;
+      border: 1px solid #2a3f66;
+      font-size: 0.8rem;
+    }
+    .live-badge {
+      font-size: 0.68rem;
+      color: #f5d083;
+      background: rgba(245, 208, 131, 0.08);
+      border: 1px solid rgba(245, 208, 131, 0.35);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #3a5a8d;
+      background: linear-gradient(180deg, #1a2f55 0%, #142645 100%);
+      color: #cfe0ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .icon-btn:hover {
+      background: linear-gradient(180deg, #22406f 0%, #1a3360 100%);
+    }
+    .subtitle, .small { color: var(--muted); font-size: 0.9rem; }
+    h2 { font-size: 0.95rem; line-height: 1.1; }
+    h3 { font-size: 0.9rem; line-height: 1.1; }
+    .small { font-size: 0.8rem; }
+    .auction-grid { display: grid; grid-template-columns: 1fr; gap: 4px; margin-top: 4px; }
+    .player-box {
+      border: 1px dashed #3b4d72;
+      border-radius: 10px;
+      padding: 6px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(180deg, #0e1b33 0%, #0a1529 100%);
+      min-height: 34px;
+      display: grid;
+      place-items: center;
+    }
+    .controls { display: grid; grid-template-columns: 1.1fr 1fr auto auto auto auto auto; gap: 6px; align-items: end; }
+    .control label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+    .control select, .control input {
+      width: 100%;
+      border: 1px solid #2f4469;
+      background: #0b1427;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      height: 30px;
+    }
+    .btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      height: 30px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn.secondary { background: #374151; }
+    .btn.secondary:hover { background: #4b5563; }
+    #sellBtn {
+      background: linear-gradient(180deg, #2f8de8 0%, #2563eb 100%);
+    }
+    #unsoldBtn {
+      background: linear-gradient(180deg, #a03f4a 0%, #7f1d1d 100%);
+    }
+    #recallUnsoldBtn {
+      background: linear-gradient(180deg, #7e2230 0%, #5f1622 100%);
+    }
+    .status { min-height: 14px; font-size: 0.74rem; }
+    .status.success { color: #86efac; }
+    .status.warn { color: #fcd34d; }
+    .status.error { color: #fca5a5; }
+    .teams-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .mini-team-card {
+      border: 1px solid #2a416a;
+      border-radius: 10px;
+      padding: 6px;
+      background: linear-gradient(160deg, rgba(23, 40, 72, 0.96) 0%, rgba(11, 21, 39, 0.96) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .mini-team-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .mini-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid #355487;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.10), rgba(255,255,255,0.0) 60%), #0b1427;
+      object-fit: cover;
+      flex: 0 0 auto;
+    }
+    .mini-team-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .mini-stat {
+      border: 1px solid #2a3b5a;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #0b1527 0%, #08101f 100%);
+      padding: 4px 3px;
+      text-align: center;
+      font-size: 0.6rem;
+      line-height: 1.1;
+    }
+    .mini-bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .mini-bar-wrap {
+      height: 6px;
+      border-radius: 999px;
+      background: #071021;
+      border: 1px solid #2a3b5a;
+      overflow: hidden;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    }
+    .mini-bar-fill.purse {
+      background: linear-gradient(90deg, #22c55e, #86efac);
+    }
+    .pill {
+      padding: 2px 5px;
+      border-radius: 999px;
+      font-size: 0.58rem;
+      background: #1f2937;
+      border: 1px solid #374151;
+    }
+    .txn-strip {
+      border: 1px solid #2a416a;
+      background: linear-gradient(180deg, #0e1a30 0%, #0a1324 100%);
+      border-radius: 10px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+    .txn-label {
+      color: #d6ddeb;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .txn-text {
+      color: #9fb3d4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .table-panel { min-height: 0; display: grid; grid-template-rows: 1fr; }
+    .table-wrap { border: 1px solid #2b364a; border-radius: 8px; overflow: auto; min-height: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #0c172d;
+      font-size: 0.62rem;
+      height: 100%;
+    }
+    col.col-row {
+      width: 5%;
+    }
+    col.col-team {
+      width: 23.75%;
+    }
+    th, td {
+      border: 1px solid #2b364a;
+      padding: 1px 3px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+      line-height: 1.05;
+    }
+    th {
+      background: #111827;
+      color: #cbd5e1;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-size: 0.6rem;
+    }
+    td.empty-cell { color: #6b7280; }
+    .stamp-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 9999;
+    }
+    .stamp-overlay.show {
+      opacity: 1;
+    }
+    .stamp-card {
+      min-width: min(540px, 86vw);
+      max-width: 90vw;
+      border: 4px solid #fff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      text-align: center;
+      background: rgba(7, 14, 30, 0.92);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45);
+      transform: scale(0.95) rotate(-2deg);
+    }
+    .stamp-overlay.show .stamp-card {
+      animation: stamp-pop 0.18s ease forwards;
+    }
+    .stamp-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .stamp-line {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .stamp-overlay.sold .stamp-card {
+      border-color: #22c55e;
+    }
+    .stamp-overlay.sold .stamp-title {
+      color: #86efac;
+    }
+    .stamp-overlay.unsold .stamp-card {
+      border-color: #f59e0b;
+    }
+    .stamp-overlay.unsold .stamp-title {
+      color: #fde68a;
+    }
+    @keyframes stamp-pop {
+      from { transform: scale(0.95) rotate(-2deg); }
+      to { transform: scale(1) rotate(0deg); }
+    }
+    @media (max-width: 1080px) {
+      body { overflow: auto; }
+      .container { height: auto; }
+      .teams-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls { grid-template-columns: 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="panel">
+      <div class="auction-header">
+        <div class="desk-title">
+          <span class="desk-icon">🏆</span>
+          <h2>Auction Desk</h2>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="exportExcelBtn" type="button" title="Export Excel">⬇</button>
+          <span class="live-badge">(( )) LIVE AUCTION</span>
+        </div>
+      </div>
+      <p class="small" id="globalStats">Sold: 0 | Unsold: 0 | Total Players: 0</p>
+      <div class="auction-grid">
+        <div class="player-box" id="playerName">Ready for auction</div>
+        <p class="small" id="positionText">0 / 0 shown</p>
+        <div class="controls">
+          <div class="control">
+            <label for="teamSelect">Winning Team</label>
+            <select id="teamSelect"><option value="">Select Team</option></select>
+          </div>
+          <div class="control">
+            <label for="bidInput">Final Bid Amount</label>
+            <input id="bidInput" type="number" min="1" step="1" placeholder="Enter bid amount" />
+          </div>
+          <button class="btn secondary" id="nextBtn" type="button">Next Player</button>
+          <button class="btn" id="sellBtn" type="button">Sell Player</button>
+          <button class="btn secondary" id="unsoldBtn" type="button">Mark Unsold</button>
+          <button class="btn secondary" id="recallUnsoldBtn" type="button">Recall Unsold</button>
+          <button class="btn secondary" id="undoBtn" type="button">Undo Last</button>
+        </div>
+        <p class="status" id="statusText"></p>
+      </div>
+    </section>
+
+    <section class="teams-mini-grid" id="teamsMiniGrid"></section>
+
+    <section class="txn-strip">
+      <span class="txn-label">Last Transaction</span>
+      <span class="txn-text" id="lastTxnText">No transaction yet.</span>
+    </section>
+
+    <section class="panel table-panel">
+      <div class="table-wrap">
+        <table id="auctionTable">
+          <colgroup>
+            <col class="col-row" />
+            <col class="col-team" />
+            <col class="col-team" />
+            <col class="col-team" />
+            <col class="col-team" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>RCB</th>
+              <th>MM11</th>
+              <th>OTW</th>
+              <th>OTE</th>
+            </tr>
+          </thead>
+          <tbody id="teamMatrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div id="stampOverlay" class="stamp-overlay" aria-hidden="true">
+    <div class="stamp-card">
+      <p class="stamp-title" id="stampTitle">SOLD</p>
+      <p class="stamp-line" id="stampLine1"></p>
+      <p class="stamp-line" id="stampLine2"></p>
+    </div>
+  </div>
+
+  <script>
+    const players = [
+      "Prakash Kumar", "BAda Sujit", "Amiya Samal", "Guddu _007", "Adi",
+      "Asish asish candy", "Sipun Tripathy", "Asish Barik(Bunty)", "Subrata", "Raj",
+      "Dinesh Kumar", "kanhu prasad", "Raja barisalya", "Pradip Samal", "soumik ray",
+      "Soumitri Sethy", "Subham Das", "Nikhil Kumar Behera", "Subham Sky 156", "Satyabrata Kanha",
+      "Dolagobinda Das", "Pabitra nayak", "Satya Brata Khatei", "Pradeep Kumar(Padia)", "Jagan Das"
+    ];
+    const TEAM_NAMES = ["RCB", "MM11", "OTW", "OTE"];
+    const TEAM_BUDGET = 1000;
+    const MIN_PLAYERS = 12;
+    const MAX_PLAYERS = 15;
+    const TEAM_LOGO_SRC = {
+      RCB: "./logos/rcb.png",
+      MM11: "./logos/mm11.png",
+      OTW: "./logos/otw.jpeg",
+      OTE: "./logos/ote.png"
+    };
+    const STORAGE_KEY = "cricket-auction-state-v1";
+    const teams = TEAM_NAMES.map((name) => ({ name, players: [], spend: 0 }));
+    let index = 0;
+    let currentPlayer = "";
+    let isShuffling = false;
+    let soldCount = 0;
+    let unsoldPlayers = [];
+    let historyStack = [];
+
+    const playerNameEl = document.getElementById("playerName");
+    const positionTextEl = document.getElementById("positionText");
+    const globalStatsEl = document.getElementById("globalStats");
+    const nextBtn = document.getElementById("nextBtn");
+    const sellBtn = document.getElementById("sellBtn");
+    const unsoldBtn = document.getElementById("unsoldBtn");
+    const recallUnsoldBtn = document.getElementById("recallUnsoldBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const teamSelect = document.getElementById("teamSelect");
+    const bidInput = document.getElementById("bidInput");
+    const statusText = document.getElementById("statusText");
+    const teamsMiniGrid = document.getElementById("teamsMiniGrid");
+    const teamMatrixBody = document.getElementById("teamMatrixBody");
+    const exportExcelBtn = document.getElementById("exportExcelBtn");
+    const lastTxnTextEl = document.getElementById("lastTxnText");
+    const stampOverlay = document.getElementById("stampOverlay");
+    const stampTitleEl = document.getElementById("stampTitle");
+    const stampLine1El = document.getElementById("stampLine1");
+    const stampLine2El = document.getElementById("stampLine2");
+    let stampTimer = null;
+
+    function initTeamOptions() {
+      TEAM_NAMES.forEach((teamName) => {
+        const option = document.createElement("option");
+        option.value = teamName;
+        option.textContent = teamName;
+        teamSelect.appendChild(option);
+      });
+    }
+    function updateMeta() {
+      positionTextEl.textContent = `${Math.min(index, players.length)} / ${players.length} shown`;
+      globalStatsEl.textContent = `Sold: ${soldCount} | Unsold Pool: ${unsoldPlayers.length} | Total Players: ${players.length}`;
+    }
+    function captureState() {
+      return {
+        teams: teams.map((team) => ({
+          name: team.name,
+          spend: team.spend,
+          players: team.players.map((p) => ({ name: p.name, bid: p.bid }))
+        })),
+        index,
+        currentPlayer,
+        soldCount,
+        unsoldPlayers: [...unsoldPlayers]
+      };
+    }
+    function applyState(state) {
+      teams.forEach((team, i) => {
+        team.players = state.teams[i].players.map((p) => ({ name: p.name, bid: p.bid }));
+        team.spend = state.teams[i].spend;
+      });
+      index = state.index;
+      currentPlayer = state.currentPlayer;
+      soldCount = state.soldCount;
+      unsoldPlayers = [...state.unsoldPlayers];
+      playerNameEl.textContent = currentPlayer || (index < players.length ? "Click Next Player" : "Auction complete");
+      updateMeta();
+      renderTeams();
+      renderTeamMatrix();
+      setButtonDisabledStyle(sellBtn, !currentPlayer);
+      setButtonDisabledStyle(unsoldBtn, !currentPlayer);
+      setButtonDisabledStyle(recallUnsoldBtn, currentPlayer || unsoldPlayers.length === 0);
+      saveState();
+    }
+    function saveState() {
+      const data = {
+        state: captureState(),
+        historyStack
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.state) return false;
+        historyStack = Array.isArray(parsed.historyStack) ? parsed.historyStack : [];
+        applyState(parsed.state);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+    function pushHistory() {
+      historyStack.push(captureState());
+      if (historyStack.length > 200) {
+        historyStack.shift();
+      }
+    }
+    function setButtonDisabledStyle(button, disabled) {
+      button.disabled = disabled;
+      button.style.opacity = disabled ? "0.6" : "1";
+      button.style.cursor = disabled ? "not-allowed" : "pointer";
+    }
+    function setStatus(message, type = "") {
+      statusText.className = "status";
+      if (type) statusText.classList.add(type);
+      statusText.textContent = message;
+    }
+    function setLastTransaction(message) {
+      lastTxnTextEl.textContent = message;
+    }
+    function showStamp(type, line1, line2) {
+      if (stampTimer) {
+        clearTimeout(stampTimer);
+      }
+      stampOverlay.className = "stamp-overlay";
+      stampOverlay.classList.add(type === "sold" ? "sold" : "unsold");
+      stampTitleEl.textContent = type === "sold" ? "SOLD" : "UNSOLD";
+      stampLine1El.textContent = line1 || "";
+      stampLine2El.textContent = line2 || "";
+      stampOverlay.classList.add("show");
+      stampTimer = setTimeout(() => {
+        stampOverlay.classList.remove("show");
+      }, 2000);
+    }
+    function getTeamByName(name) {
+      return teams.find((team) => team.name === name);
+    }
+    function getRemainingBudget(team) {
+      return TEAM_BUDGET - team.spend;
+    }
+    function getTeamRuleStatus(team) {
+      if (team.players.length < MIN_PLAYERS) {
+        return { label: `Need ${MIN_PLAYERS - team.players.length}`, color: "var(--warn)" };
+      }
+      if (team.players.length > MAX_PLAYERS) {
+        return { label: "Over limit", color: "var(--danger)" };
+      }
+      return { label: "Rule ok", color: "var(--success)" };
+    }
+    function renderTeams() {
+      teamsMiniGrid.innerHTML = "";
+      
+      teams.forEach((team) => {
+        const status = getTeamRuleStatus(team);
+
+        const miniCard = document.createElement("article");
+        miniCard.className = "mini-team-card";
+        const purseUsedPercent = Math.min(100, Math.round((team.spend / TEAM_BUDGET) * 100));
+        const playersFillPercent = Math.min(100, Math.round((team.players.length / MAX_PLAYERS) * 100));
+        miniCard.innerHTML = `
+          <div class="mini-head">
+            <div class="mini-team-meta">
+              <img class="mini-logo" src="${TEAM_LOGO_SRC[team.name] || ""}" alt="${team.name} logo" />
+              <span class="mini-team-name">${team.name}</span>
+            </div>
+            <span class="pill" style="color:${status.color}; border-color:${status.color};">${status.label}</span>
+          </div>
+          <div class="mini-stats">
+            <p class="mini-stat">Players<br><strong>${team.players.length}</strong></p>
+            <p class="mini-stat">Spend<br><strong>${team.spend}</strong></p>
+            <p class="mini-stat">Remain<br><strong>${getRemainingBudget(team)}</strong></p>
+          </div>
+          <div class="mini-bars">
+            <div class="mini-bar-wrap" title="Squad filled">
+              <div class="mini-bar-fill" style="width:${playersFillPercent}%"></div>
+            </div>
+            <div class="mini-bar-wrap" title="Budget spent">
+              <div class="mini-bar-fill purse" style="width:${purseUsedPercent}%"></div>
+            </div>
+          </div>
+        `;
+        teamsMiniGrid.appendChild(miniCard);
+      });
+    }
+    function renderTeamMatrix() {
+      teamMatrixBody.innerHTML = "";
+      const maxRows = Math.max(1, ...teams.map((team) => team.players.length));
+      for (let i = 0; i < maxRows; i += 1) {
+        const row = document.createElement("tr");
+        const rowCell = document.createElement("td");
+        rowCell.textContent = `${i + 1}`;
+        row.appendChild(rowCell);
+        teams.forEach((team) => {
+          const cell = document.createElement("td");
+          const player = team.players[i];
+          if (player) {
+            cell.textContent = `${player.name} (${player.bid})`;
+          } else {
+            cell.textContent = "-";
+            cell.className = "empty-cell";
+          }
+          row.appendChild(cell);
+        });
+        teamMatrixBody.appendChild(row);
+      }
+    }
+    function resetAuctionControls() {
+      teamSelect.value = "";
+      bidInput.value = "";
+    }
+    function isAuctionComplete() {
+      return index >= players.length && !currentPlayer;
+    }
+    function showNextPlayer() {
+      if (isShuffling) return;
+      if (currentPlayer) {
+        setStatus("Sell current player before next.", "warn");
+        return;
+      }
+      if (index >= players.length) {
+        playerNameEl.textContent = "Auction complete";
+        setStatus("No more players.", "success");
+        setButtonDisabledStyle(nextBtn, true);
+        setButtonDisabledStyle(sellBtn, true);
+        return;
+      }
+      isShuffling = true;
+      playerNameEl.textContent = "Shuffling...";
+      setStatus("Shuffling player...", "warn");
+      setButtonDisabledStyle(nextBtn, true);
+      setButtonDisabledStyle(sellBtn, true);
+      setButtonDisabledStyle(unsoldBtn, true);
+      setTimeout(() => {
+        currentPlayer = players[index];
+        index += 1;
+        playerNameEl.textContent = currentPlayer;
+        setStatus(`Player ready: ${currentPlayer}`, "");
+        setButtonDisabledStyle(nextBtn, false);
+        setButtonDisabledStyle(sellBtn, false);
+        setButtonDisabledStyle(unsoldBtn, false);
+        setButtonDisabledStyle(recallUnsoldBtn, true);
+        isShuffling = false;
+        updateMeta();
+        saveState();
+      }, 1000);
+    }
+    function sellCurrentPlayer() {
+      if (!currentPlayer) {
+        setStatus("Click Next Player first.", "error");
+        return;
+      }
+      const teamName = teamSelect.value;
+      const bidValue = Number(bidInput.value);
+      if (!teamName) {
+        setStatus("Please select winning team.", "error");
+        return;
+      }
+      if (!Number.isFinite(bidValue) || bidValue <= 0) {
+        setStatus("Enter valid bid amount.", "error");
+        return;
+      }
+      const team = getTeamByName(teamName);
+      if (!team) {
+        setStatus("Invalid team selected.", "error");
+        return;
+      }
+      if (team.players.length >= MAX_PLAYERS) {
+        setStatus(`${team.name} already has ${MAX_PLAYERS} players.`, "error");
+        return;
+      }
+      const remaining = getRemainingBudget(team);
+      if (bidValue > remaining) {
+        setStatus(`${team.name} has only ${remaining} left.`, "error");
+        return;
+      }
+      pushHistory();
+      team.players.push({ name: currentPlayer, bid: bidValue });
+      team.spend += bidValue;
+      soldCount += 1;
+      setStatus(`${currentPlayer} sold to ${team.name} for ${bidValue}.`, "success");
+      setLastTransaction(`${currentPlayer} sold to ${team.name} for ${bidValue}.`);
+      showStamp("sold", currentPlayer, `${team.name} - Bid ${bidValue}`);
+      currentPlayer = "";
+      playerNameEl.textContent = index < players.length ? "Click Next Player" : "Auction complete";
+      resetAuctionControls();
+      updateMeta();
+      renderTeams();
+      renderTeamMatrix();
+      setButtonDisabledStyle(sellBtn, true);
+      setButtonDisabledStyle(unsoldBtn, true);
+      setButtonDisabledStyle(recallUnsoldBtn, unsoldPlayers.length === 0);
+      saveState();
+      if (isAuctionComplete()) {
+        setButtonDisabledStyle(nextBtn, true);
+        setButtonDisabledStyle(sellBtn, true);
+        setButtonDisabledStyle(unsoldBtn, true);
+      }
+    }
+    function markCurrentUnsold() {
+      if (!currentPlayer) {
+        setStatus("No active player to mark unsold.", "warn");
+        return;
+      }
+      pushHistory();
+      unsoldPlayers.push(currentPlayer);
+      setStatus(`${currentPlayer} moved to unsold pool.`, "warn");
+      setLastTransaction(`${currentPlayer} marked unsold.`);
+      showStamp("unsold", currentPlayer, "Moved to Unsold Pool");
+      currentPlayer = "";
+      playerNameEl.textContent = index < players.length ? "Click Next Player" : "Auction complete";
+      resetAuctionControls();
+      updateMeta();
+      setButtonDisabledStyle(sellBtn, true);
+      setButtonDisabledStyle(unsoldBtn, true);
+      setButtonDisabledStyle(recallUnsoldBtn, false);
+      saveState();
+    }
+    function recallUnsoldPlayer() {
+      if (currentPlayer) {
+        setStatus("Sell/unsold current player first.", "warn");
+        return;
+      }
+      if (unsoldPlayers.length === 0) {
+        setStatus("Unsold pool is empty.", "warn");
+        return;
+      }
+      pushHistory();
+      currentPlayer = unsoldPlayers.shift();
+      playerNameEl.textContent = currentPlayer;
+      setStatus(`Recalled unsold player: ${currentPlayer}`, "success");
+      setLastTransaction(`Recalled unsold player: ${currentPlayer}.`);
+      setButtonDisabledStyle(sellBtn, false);
+      setButtonDisabledStyle(unsoldBtn, false);
+      setButtonDisabledStyle(recallUnsoldBtn, true);
+      updateMeta();
+      saveState();
+    }
+    function undoLast() {
+      if (historyStack.length === 0) {
+        setStatus("Nothing to undo.", "warn");
+        return;
+      }
+      const prev = historyStack.pop();
+      applyState(prev);
+      setStatus("Last action undone.", "success");
+      setLastTransaction("Last action undone.");
+      saveState();
+    }
+    function exportToExcel() {
+      const table = document.getElementById("auctionTable");
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>${table.outerHTML}</body></html>`;
+      const blob = new Blob([html], { type: "application/vnd.ms-excel" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "auction-team-players.xls";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+    initTeamOptions();
+    if (!loadState()) {
+      renderTeams();
+      renderTeamMatrix();
+      updateMeta();
+      setButtonDisabledStyle(sellBtn, true);
+      setButtonDisabledStyle(unsoldBtn, true);
+      setButtonDisabledStyle(recallUnsoldBtn, true);
+      saveState();
+    }
+    nextBtn.addEventListener("click", showNextPlayer);
+    sellBtn.addEventListener("click", sellCurrentPlayer);
+    unsoldBtn.addEventListener("click", markCurrentUnsold);
+    recallUnsoldBtn.addEventListener("click", recallUnsoldPlayer);
+    undoBtn.addEventListener("click", undoLast);
+    exportExcelBtn.addEventListener("click", exportToExcel);
+  </script>
+</body>
+</html>
