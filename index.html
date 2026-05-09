@@ -116,15 +116,6 @@
     h2 { font-size: 0.95rem; line-height: 1.1; }
     h3 { font-size: 0.9rem; line-height: 1.1; }
     .small { font-size: 0.8rem; }
-    .stream-hint {
-      margin-top: 2px;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(30, 58, 138, 0.2);
-      border: 1px solid rgba(96, 165, 250, 0.25);
-      line-height: 1.35;
-    }
-    .stream-hint strong { color: #fde68a; font-weight: 800; }
     .auction-grid { display: grid; grid-template-columns: 1fr; gap: 4px; margin-top: 4px; }
     .player-live-row {
       display: flex;
@@ -141,7 +132,7 @@
       min-width: 0;
       margin-top: 0;
       display: flex;
-      align-items: center;
+      align-items: stretch;
     }
     .player-box {
       border: 1px dashed #3b4d72;
@@ -303,23 +294,120 @@
       pointer-events: none;
     }
     .live-bid-panel {
-      margin-top: 4px;
-      padding: 8px 10px;
+      margin-top: 0;
+      padding: 10px 12px;
       border-radius: 10px;
-      background: linear-gradient(90deg, rgba(15, 30, 58, 0.95), rgba(10, 20, 40, 0.95));
-      border: 1px solid #2f4f7a;
+      background: linear-gradient(160deg, rgba(16, 32, 62, 0.98), rgba(10, 20, 42, 0.98));
+      border: 1px solid #355a8a;
       font-size: 0.78rem;
-      line-height: 1.35;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
     }
-    .live-bid-panel strong {
+    .live-bid-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .live-bid-stack > p {
+      margin: 0;
+    }
+    .live-bid-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .live-bid-desc {
+      font-size: 0.76rem;
+      color: #b8c5dc;
+      line-height: 1.4;
+    }
+    .live-bid-rules {
+      margin: 0;
+      padding: 0 0 0 1.15rem;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+    }
+    .live-bid-rules li {
+      margin: 5px 0;
+      padding-left: 2px;
+    }
+    .live-bid-rules li::marker {
+      color: #64748b;
+    }
+    .live-bid-footnote {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      line-height: 1.35;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+    .live-bid-kicker {
       color: #fde68a;
       font-weight: 800;
+      white-space: nowrap;
+    }
+    .live-bid-chip-val {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fde68a;
+      font-weight: 900;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      vertical-align: baseline;
+    }
+    .live-bid-active-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 16px;
+      width: 100%;
+      align-items: start;
+    }
+    .live-bid-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .live-bid-cell-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
     }
     .live-bid-amount {
-      font-size: 1.05rem;
+      font-size: 1.12rem;
       font-weight: 900;
       color: #f8fafc;
       letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+    .live-bid-team {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #f1f5f9;
+      word-break: break-word;
+      line-height: 1.2;
+    }
+    .live-bid-next-inc {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    @media (max-width: 720px) {
+      .live-bid-active-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
     }
     .mini-team-meta {
       display: flex;
@@ -661,7 +749,6 @@
         </div>
       </div>
       <p class="small" id="globalStats">Sold: 0 | Unsold: 0 | Total Players: 0</p>
-      <p class="small stream-hint" id="streamHint">On stream: center name = player on block → <strong>click team cards</strong> to bid (amount steps up) → <strong>Sell</strong> hammers to last bidder.</p>
       <div class="auction-grid">
         <div class="player-live-row">
           <div class="player-box" id="playerCard">
@@ -1194,16 +1281,46 @@
     function updateLiveBidPanel() {
       if (!liveBidPanelEl) return;
       if (!currentPlayer) {
-        liveBidPanelEl.innerHTML =
-          "Bring a player on the block (<strong>Next Player</strong>) — then click team cards to run the bid up.";
+        liveBidPanelEl.innerHTML = `
+          <div class="live-bid-stack">
+            <p class="live-bid-desc">Bring someone on the block with <span class="live-bid-kicker">Next Player</span>, then use the team cards below to run the bid up.</p>
+          </div>`;
         return;
       }
       if (liveBidAmount === 0) {
-        liveBidPanelEl.innerHTML = `<strong>Live bid</strong>: no bids yet. Click a team logo card — each click adds <strong>+${LIVE_BID_STEP_BELOW.toLocaleString("en-IN")}</strong> while total is under ${LIVE_BID_THRESHOLD.toLocaleString("en-IN")}, then <strong>+${LIVE_BID_STEP_ABOVE.toLocaleString("en-IN")}</strong> per click. <strong>Sell Player</strong> = hammer to last bidder at this amount.`;
+        const sBelow = LIVE_BID_STEP_BELOW.toLocaleString("en-IN");
+        const sAbove = LIVE_BID_STEP_ABOVE.toLocaleString("en-IN");
+        const thr = LIVE_BID_THRESHOLD.toLocaleString("en-IN");
+        liveBidPanelEl.innerHTML = `
+          <div class="live-bid-stack">
+            <p class="live-bid-title"><span class="live-bid-kicker">Live bid</span> · No bids yet</p>
+            <p class="live-bid-desc">Click a team logo card. Each click adds to the running total for this player.</p>
+            <ul class="live-bid-rules">
+              <li><span class="live-bid-chip-val">+${sBelow}</span> per click while the total is under ${thr}</li>
+              <li><span class="live-bid-chip-val">+${sAbove}</span> per click once the total is ${thr} or more</li>
+            </ul>
+            <p class="live-bid-footnote"><span class="live-bid-kicker">Sell Player</span> hammers the deal to the last leading team at the amount on the board.</p>
+          </div>`;
         return;
       }
       const nextInc = liveBidAmount < LIVE_BID_THRESHOLD ? LIVE_BID_STEP_BELOW : LIVE_BID_STEP_ABOVE;
-      liveBidPanelEl.innerHTML = `<span class="live-bid-amount">${liveBidAmount.toLocaleString("en-IN")}</span> · <strong>Leading</strong>: ${liveBidTeam} · Next click: <strong>+${nextInc.toLocaleString("en-IN")}</strong>`;
+      const amt = liveBidAmount.toLocaleString("en-IN");
+      const inc = nextInc.toLocaleString("en-IN");
+      liveBidPanelEl.innerHTML = `
+        <div class="live-bid-active-grid">
+          <div class="live-bid-cell">
+            <span class="live-bid-cell-label">Current bid</span>
+            <span class="live-bid-amount">${amt}</span>
+          </div>
+          <div class="live-bid-cell">
+            <span class="live-bid-cell-label">Leading</span>
+            <span class="live-bid-team">${liveBidTeam}</span>
+          </div>
+          <div class="live-bid-cell">
+            <span class="live-bid-cell-label">Next click</span>
+            <span class="live-bid-next-inc">+${inc}</span>
+          </div>
+        </div>`;
     }
     function registerTeamBid(teamName) {
       if (!currentPlayer || isShuffling) {
