@@ -133,8 +133,8 @@
       gap: 8px;
     }
     .player-live-row .player-box {
-      flex: 0 1 38%;
-      min-width: 160px;
+      flex: 0 1 42%;
+      min-width: 200px;
     }
     .player-live-row .live-bid-panel {
       flex: 1 1 62%;
@@ -146,18 +146,78 @@
     .player-box {
       border: 1px dashed #3b4d72;
       border-radius: 10px;
-      padding: 6px;
+      padding: 8px;
       font-size: 0.94rem;
       font-weight: 700;
-      text-align: center;
+      text-align: left;
       background: linear-gradient(180deg, #0e1b33 0%, #0a1529 100%);
-      min-height: 34px;
-      display: grid;
-      place-items: center;
+      min-height: 72px;
+      display: block;
       transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
     }
-    .player-box.player-spotlight {
-      font-size: 1.08rem;
+    .player-card-inner {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .player-photo-wrap {
+      flex: 0 0 72px;
+      width: 72px;
+      height: 88px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0a1428;
+      border: 1px solid #2f4469;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+    }
+    .player-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .player-photo.player-photo--hidden {
+      display: none;
+    }
+    .player-photo-placeholder {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      padding: 4px;
+      line-height: 1.2;
+    }
+    .player-photo-placeholder.player-photo--hidden {
+      display: none;
+    }
+    .player-text-block {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+    .player-name-line {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: left;
+      word-break: break-word;
+    }
+    .player-meta-lines {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #b8c5dc;
+      line-height: 1.35;
+      text-align: left;
+    }
+    .player-box.player-spotlight .player-name-line {
+      font-size: 1.05rem;
       border: 2px solid rgba(212, 175, 55, 0.75);
       box-shadow:
         0 0 0 1px rgba(0, 0, 0, 0.4),
@@ -369,7 +429,7 @@
       border-collapse: collapse;
       table-layout: fixed;
       background: #0c172d;
-      font-size: 0.62rem;
+      font-size: 0.72rem;
     }
     col.col-row {
       width: 5%;
@@ -379,11 +439,11 @@
     }
     th, td {
       border: 1px solid #2b364a;
-      padding: 1px 3px;
+      padding: 6px 7px;
       text-align: left;
-      vertical-align: top;
+      vertical-align: middle;
       word-break: break-word;
-      line-height: 1.05;
+      line-height: 1.35;
     }
     th {
       background: #111827;
@@ -392,7 +452,8 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      font-size: 0.6rem;
+      font-size: 0.68rem;
+      padding: 7px 7px;
     }
     td.empty-cell { color: #6b7280; }
     .stamp-overlay {
@@ -603,7 +664,18 @@
       <p class="small stream-hint" id="streamHint">On stream: center name = player on block → <strong>click team cards</strong> to bid (amount steps up) → <strong>Sell</strong> hammers to last bidder.</p>
       <div class="auction-grid">
         <div class="player-live-row">
-          <div class="player-box" id="playerName">Ready for auction</div>
+          <div class="player-box" id="playerCard">
+            <div class="player-card-inner">
+              <div class="player-photo-wrap">
+                <img id="playerPhoto" class="player-photo player-photo--hidden" alt="" decoding="async" width="72" height="88" />
+                <div id="playerPhotoPlaceholder" class="player-photo-placeholder">No photo</div>
+              </div>
+              <div class="player-text-block">
+                <div id="playerNameLine" class="player-name-line">Ready for auction</div>
+                <div id="playerMeta" class="player-meta-lines"></div>
+              </div>
+            </div>
+          </div>
           <div class="live-bid-panel" id="liveBidPanel">Bring a player on the block (Next Player) to start live bidding.</div>
         </div>
         <p class="small" id="positionText">0 / 0 shown</p>
@@ -735,6 +807,65 @@
       "Bhismasen Pradhan",
       "Abinash Mohanty"
     ];
+    /** Same auction order as `players`; each value is the PDF roster row (1–45) for metadata/photo. */
+    const AUCTION_TO_PDF_ROW = [
+      6, 29, 22, 12, 42, 45, 31, 16, 35, 24, 4, 11, 36, 10, 41, 27, 30, 9, 13, 20, 23, 17, 40, 18, 1, 19, 43, 25, 15, 44, 39, 37, 28, 26, 38, 32, 34, 14, 3, 21, 5, 7, 33, 8, 2
+    ];
+    /** PDF roster row → playing details (from directory; phone omitted). */
+    const PDF_ROWS = {
+      1: { role: "—", batting: "—", bowling: "—" },
+      2: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast-medium" },
+      3: { role: "—", batting: "—", bowling: "—" },
+      4: { role: "—", batting: "—", bowling: "—" },
+      5: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast-medium" },
+      6: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast" },
+      7: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast" },
+      8: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast" },
+      9: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast" },
+      10: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm medium" },
+      11: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm medium" },
+      12: { role: "—", batting: "—", bowling: "—" },
+      13: { role: "Wicket-keeper", batting: "Right-handed", bowling: "Right-arm fast-medium" },
+      14: { role: "—", batting: "—", bowling: "—" },
+      15: { role: "—", batting: "—", bowling: "—" },
+      16: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm medium" },
+      17: { role: "Bowler", batting: "Right-handed", bowling: "Right-arm medium" },
+      18: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm medium" },
+      19: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm medium" },
+      20: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast" },
+      21: { role: "—", batting: "—", bowling: "—" },
+      22: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm medium" },
+      23: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast-medium" },
+      24: { role: "—", batting: "—", bowling: "—" },
+      25: { role: "Bowler", batting: "Left-handed", bowling: "Left-arm medium" },
+      26: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast-medium" },
+      27: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm medium" },
+      28: { role: "—", batting: "—", bowling: "—" },
+      29: { role: "—", batting: "—", bowling: "—" },
+      30: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast-medium" },
+      31: { role: "All-rounder", batting: "Left-handed", bowling: "Right-arm fast-medium" },
+      32: { role: "—", batting: "—", bowling: "—" },
+      33: { role: "—", batting: "—", bowling: "—" },
+      34: { role: "—", batting: "—", bowling: "—" },
+      35: { role: "—", batting: "—", bowling: "—" },
+      36: { role: "Bowler", batting: "Right-handed", bowling: "Right-arm fast-medium" },
+      37: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast-medium" },
+      38: { role: "—", batting: "—", bowling: "—" },
+      39: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast" },
+      40: { role: "—", batting: "—", bowling: "—" },
+      41: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast-medium" },
+      42: { role: "—", batting: "—", bowling: "—" },
+      43: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm fast" },
+      44: { role: "All-rounder", batting: "Right-handed", bowling: "Right-arm medium" },
+      45: { role: "—", batting: "—", bowling: "—" }
+    };
+    const PDF_NO_PHOTO_ROWS = new Set([3, 21, 28, 38, 40, 45]);
+    const PLAYER_PROFILES = players.map((_, i) => {
+      const pdf = AUCTION_TO_PDF_ROW[i];
+      const d = PDF_ROWS[pdf] || { role: "—", batting: "—", bowling: "—" };
+      const photo = PDF_NO_PHOTO_ROWS.has(pdf) ? "" : `./player-photos/${String(i + 1).padStart(2, "0")}.png`;
+      return { role: d.role, batting: d.batting, bowling: d.bowling, photo };
+    });
     const TEAM_NAMES = ["RCB", "MM11", "OTW", "OTE"];
     const TEAM_BUDGET = 50000;
     const BASE_PRICE = 1000;
@@ -760,7 +891,11 @@
     const LIVE_BID_STEP_ABOVE = 2000;
     const LIVE_BID_THRESHOLD = 10000;
 
-    const playerNameEl = document.getElementById("playerName");
+    const playerCardEl = document.getElementById("playerCard");
+    const playerNameLineEl = document.getElementById("playerNameLine");
+    const playerPhotoEl = document.getElementById("playerPhoto");
+    const playerPhotoPlaceholderEl = document.getElementById("playerPhotoPlaceholder");
+    const playerMetaEl = document.getElementById("playerMeta");
     const positionTextEl = document.getElementById("positionText");
     const liveBidPanelEl = document.getElementById("liveBidPanel");
     const globalStatsEl = document.getElementById("globalStats");
@@ -790,9 +925,53 @@
 
     function setPlayerSpotlight(active) {
       if (active) {
-        playerNameEl.classList.add("player-spotlight");
+        playerCardEl.classList.add("player-spotlight");
       } else {
-        playerNameEl.classList.remove("player-spotlight");
+        playerCardEl.classList.remove("player-spotlight");
+      }
+    }
+    function setPlayerCard(headline, profilePlayerName) {
+      playerNameLineEl.textContent = headline;
+      const showProfile = Boolean(profilePlayerName && players.includes(profilePlayerName));
+      if (!showProfile) {
+        playerMetaEl.textContent = "";
+        playerPhotoEl.classList.add("player-photo--hidden");
+        playerPhotoEl.removeAttribute("src");
+        playerPhotoEl.alt = "";
+        playerPhotoPlaceholderEl.textContent = "";
+        playerPhotoPlaceholderEl.classList.add("player-photo--hidden");
+        return;
+      }
+      const i = players.indexOf(profilePlayerName);
+      const p = PLAYER_PROFILES[i];
+      const metaBits = [p.role, p.batting, p.bowling].filter((x) => x && x !== "—");
+      playerMetaEl.textContent = metaBits.length ? metaBits.join(" · ") : "Playing style not listed in directory.";
+      if (p.photo) {
+        playerPhotoEl.onload = null;
+        playerPhotoEl.onerror = null;
+        playerPhotoEl.onload = () => {
+          playerPhotoEl.classList.remove("player-photo--hidden");
+          playerPhotoPlaceholderEl.classList.add("player-photo--hidden");
+        };
+        playerPhotoEl.onerror = () => {
+          playerPhotoEl.classList.add("player-photo--hidden");
+          playerPhotoEl.removeAttribute("src");
+          playerPhotoPlaceholderEl.textContent = "No photo";
+          playerPhotoPlaceholderEl.classList.remove("player-photo--hidden");
+        };
+        playerPhotoEl.alt = profilePlayerName;
+        playerPhotoEl.src = p.photo;
+        requestAnimationFrame(() => {
+          if (playerPhotoEl.complete && playerPhotoEl.naturalWidth > 0) {
+            playerPhotoEl.classList.remove("player-photo--hidden");
+            playerPhotoPlaceholderEl.classList.add("player-photo--hidden");
+          }
+        });
+      } else {
+        playerPhotoEl.classList.add("player-photo--hidden");
+        playerPhotoEl.removeAttribute("src");
+        playerPhotoPlaceholderEl.textContent = "No photo";
+        playerPhotoPlaceholderEl.classList.remove("player-photo--hidden");
       }
     }
 
@@ -834,7 +1013,10 @@
       unsoldPlayers = [...state.unsoldPlayers];
       liveBidAmount = typeof state.liveBidAmount === "number" ? state.liveBidAmount : 0;
       liveBidTeam = typeof state.liveBidTeam === "string" ? state.liveBidTeam : "";
-      playerNameEl.textContent = currentPlayer || (index < players.length ? "Click Next Player" : "Auction complete");
+      setPlayerCard(
+        currentPlayer || (index < players.length ? "Click Next Player" : "Auction complete"),
+        currentPlayer || null
+      );
       setPlayerSpotlight(Boolean(currentPlayer));
       if (liveBidTeam && liveBidAmount >= BASE_PRICE) {
         teamSelect.value = liveBidTeam;
@@ -1062,7 +1244,7 @@
         return;
       }
       if (index >= players.length) {
-        playerNameEl.textContent = "Auction complete";
+        setPlayerCard("Auction complete", null);
         setPlayerSpotlight(false);
         setStatus("No more players.", "success");
         setButtonDisabledStyle(nextBtn, true);
@@ -1070,7 +1252,7 @@
         return;
       }
       isShuffling = true;
-      playerNameEl.textContent = "Shuffling...";
+      setPlayerCard("Shuffling...", null);
       setPlayerSpotlight(false);
       setStatus("Shuffling player...", "warn");
       setButtonDisabledStyle(nextBtn, true);
@@ -1080,7 +1262,7 @@
         resetAuctionControls();
         currentPlayer = players[index];
         index += 1;
-        playerNameEl.textContent = currentPlayer;
+        setPlayerCard(currentPlayer, currentPlayer);
         setPlayerSpotlight(true);
         setStatus(`On the block: ${currentPlayer}`, "");
         setButtonDisabledStyle(nextBtn, false);
@@ -1132,7 +1314,7 @@
       setLastTransaction(`${currentPlayer} sold to ${team.name} for ${bidValue}.`);
       showStamp("sold", currentPlayer, team.name, bidValue);
       currentPlayer = "";
-      playerNameEl.textContent = index < players.length ? "Click Next Player" : "Auction complete";
+      setPlayerCard(index < players.length ? "Click Next Player" : "Auction complete", null);
       setPlayerSpotlight(false);
       resetAuctionControls();
       updateMeta();
@@ -1160,7 +1342,7 @@
       setLastTransaction(`${currentPlayer} marked unsold.`);
       showStamp("unsold", currentPlayer);
       currentPlayer = "";
-      playerNameEl.textContent = index < players.length ? "Click Next Player" : "Auction complete";
+      setPlayerCard(index < players.length ? "Click Next Player" : "Auction complete", null);
       setPlayerSpotlight(false);
       resetAuctionControls();
       updateMeta();
@@ -1183,7 +1365,7 @@
       pushHistory();
       resetAuctionControls();
       currentPlayer = unsoldPlayers.shift();
-      playerNameEl.textContent = currentPlayer;
+      setPlayerCard(currentPlayer, currentPlayer);
       setPlayerSpotlight(true);
       setStatus(`Back on the block: ${currentPlayer}`, "success");
       setLastTransaction(`Recalled unsold player: ${currentPlayer}.`);
@@ -1241,7 +1423,7 @@
       historyStack = [];
       liveBidAmount = 0;
       liveBidTeam = "";
-      playerNameEl.textContent = "Ready for auction";
+      setPlayerCard("Ready for auction", null);
       setPlayerSpotlight(false);
       resetAuctionControls();
       setLastTransaction("No transaction yet.");
@@ -1258,6 +1440,7 @@
     }
     initTeamOptions();
     if (!loadState()) {
+      setPlayerCard("Ready for auction", null);
       renderTeams();
       renderTeamMatrix();
       updateMeta();
