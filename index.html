@@ -18,9 +18,13 @@
       --border: #233555;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    html {
+      height: 100%;
+    }
     body {
-      height: 100dvh;
-      overflow: hidden;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
       background:
         radial-gradient(circle at 85% 20%, rgba(72, 122, 212, 0.2) 0%, transparent 30%),
         radial-gradient(circle at 15% 80%, rgba(40, 89, 173, 0.18) 0%, transparent 35%),
@@ -31,10 +35,11 @@
     .container {
       max-width: 1280px;
       margin: 0 auto;
-      height: calc(100dvh - 16px);
+      min-height: calc(100dvh - 16px);
       display: grid;
-      grid-template-rows: auto auto auto auto minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto;
       gap: 5px;
+      align-content: start;
     }
     .panel {
       background: linear-gradient(160deg, rgba(18, 32, 56, 0.92) 0%, rgba(12, 23, 43, 0.92) 100%);
@@ -99,11 +104,45 @@
     .icon-btn:hover {
       background: linear-gradient(180deg, #22406f 0%, #1a3360 100%);
     }
+    .icon-btn-danger {
+      border-color: #7f1d1d;
+      color: #fecaca;
+      background: linear-gradient(180deg, #4a1d1d 0%, #3f1515 100%);
+    }
+    .icon-btn-danger:hover {
+      background: linear-gradient(180deg, #5f2424 0%, #4a1818 100%);
+    }
     .subtitle, .small { color: var(--muted); font-size: 0.9rem; }
     h2 { font-size: 0.95rem; line-height: 1.1; }
     h3 { font-size: 0.9rem; line-height: 1.1; }
     .small { font-size: 0.8rem; }
+    .stream-hint {
+      margin-top: 2px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(30, 58, 138, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      line-height: 1.35;
+    }
+    .stream-hint strong { color: #fde68a; font-weight: 800; }
     .auction-grid { display: grid; grid-template-columns: 1fr; gap: 4px; margin-top: 4px; }
+    .player-live-row {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .player-live-row .player-box {
+      flex: 0 1 38%;
+      min-width: 160px;
+    }
+    .player-live-row .live-bid-panel {
+      flex: 1 1 62%;
+      min-width: 0;
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+    }
     .player-box {
       border: 1px dashed #3b4d72;
       border-radius: 10px;
@@ -115,6 +154,21 @@
       min-height: 34px;
       display: grid;
       place-items: center;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+    .player-box.player-spotlight {
+      font-size: 1.08rem;
+      border: 2px solid rgba(212, 175, 55, 0.75);
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.4),
+        0 0 28px rgba(212, 175, 55, 0.25),
+        inset 0 0 40px rgba(30, 58, 138, 0.35);
+      background: linear-gradient(180deg, #152a4d 0%, #0c1a33 100%);
+      animation: spotlight-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes spotlight-pulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 0 22px rgba(212,175,55,0.2), inset 0 0 36px rgba(30,58,138,0.3); }
+      50% { box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 0 36px rgba(212,175,55,0.38), inset 0 0 48px rgba(30,58,138,0.45); }
     }
     .controls { display: grid; grid-template-columns: 1.1fr 1fr auto auto auto auto auto; gap: 6px; align-items: end; }
     .control label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
@@ -169,6 +223,43 @@
       padding: 6px;
       background: linear-gradient(160deg, rgba(23, 40, 72, 0.96) 0%, rgba(11, 21, 39, 0.96) 100%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+    }
+    .mini-team-card:hover:not(.mini-team-card--disabled) {
+      border-color: rgba(96, 165, 250, 0.65);
+      transform: translateY(-1px);
+    }
+    .mini-team-card--leading {
+      border-color: rgba(250, 204, 21, 0.85);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 0 0 2px rgba(250, 204, 21, 0.25),
+        0 0 22px rgba(250, 204, 21, 0.2);
+    }
+    .mini-team-card--disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .live-bid-panel {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(15, 30, 58, 0.95), rgba(10, 20, 40, 0.95));
+      border: 1px solid #2f4f7a;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+    .live-bid-panel strong {
+      color: #fde68a;
+      font-weight: 800;
+    }
+    .live-bid-amount {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: 0.02em;
     }
     .mini-team-meta {
       display: flex;
@@ -264,15 +355,21 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .table-panel { min-height: 0; display: grid; grid-template-rows: 1fr; }
-    .table-wrap { border: 1px solid #2b364a; border-radius: 8px; overflow: auto; min-height: 0; }
+    .table-panel {
+      min-height: 0;
+    }
+    .table-wrap {
+      border: 1px solid #2b364a;
+      border-radius: 8px;
+      overflow-x: auto;
+      overflow-y: visible;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
       background: #0c172d;
       font-size: 0.62rem;
-      height: 100%;
     }
     col.col-row {
       width: 5%;
@@ -306,58 +403,185 @@
       justify-content: center;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.22s ease;
       z-index: 9999;
     }
     .stamp-overlay.show {
       opacity: 1;
     }
+    .stamp-backdrop {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.82) 100%);
+      backdrop-filter: blur(4px);
+    }
+    .stamp-vignette {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+    }
     .stamp-card {
-      min-width: min(540px, 86vw);
-      max-width: 90vw;
-      border: 4px solid #fff;
-      border-radius: 14px;
-      padding: 16px 18px;
+      position: relative;
+      z-index: 1;
+      min-width: min(620px, 92vw);
+      max-width: 94vw;
+      border-radius: 16px;
+      padding: 22px 26px 20px;
       text-align: center;
-      background: rgba(7, 14, 30, 0.92);
-      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45);
-      transform: scale(0.95) rotate(-2deg);
+      background: linear-gradient(165deg, #0f1c38 0%, #070d1a 55%, #0a1428 100%);
+      border: 3px solid rgba(212, 175, 55, 0.55);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 24px 80px rgba(0, 0, 0, 0.75),
+        0 0 60px rgba(30, 64, 175, 0.35);
+      transform: scale(0.88);
+      opacity: 0;
     }
     .stamp-overlay.show .stamp-card {
-      animation: stamp-pop 0.18s ease forwards;
+      animation: stamp-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes stamp-reveal {
+      0% { transform: scale(0.88) translateY(12px); opacity: 0; }
+      70% { transform: scale(1.02) translateY(0); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .stamp-ribbon {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.35em;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .stamp-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
     }
     .stamp-title {
-      font-size: 2rem;
+      font-size: clamp(2.4rem, 7vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      margin: 6px 0 12px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+    }
+    .stamp-player {
+      font-size: clamp(1.15rem, 3.8vw, 1.55rem);
       font-weight: 800;
-      letter-spacing: 1px;
-      margin-bottom: 6px;
+      color: #f8fafc;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-    .stamp-line {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-top: 2px;
+    .stamp-sold-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
     }
-    .stamp-overlay.sold .stamp-card {
-      border-color: #22c55e;
+    .stamp-stat {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stamp-stat-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .stamp-stat-value {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #e2e8f0;
+    }
+    .stamp-stat-value.bid {
+      font-size: 1.45rem;
+      color: #fcd34d;
+      text-shadow: 0 0 20px rgba(250, 204, 21, 0.35);
+    }
+    .stamp-footer {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
     }
     .stamp-overlay.sold .stamp-title {
-      color: #86efac;
+      color: #4ade80;
+      text-shadow: 0 0 32px rgba(74, 222, 128, 0.45);
     }
-    .stamp-overlay.unsold .stamp-card {
-      border-color: #f59e0b;
+    .stamp-overlay.sold .stamp-card {
+      border-color: rgba(74, 222, 128, 0.65);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 24px 80px rgba(0, 0, 0, 0.75),
+        0 0 80px rgba(34, 197, 94, 0.25);
     }
     .stamp-overlay.unsold .stamp-title {
-      color: #fde68a;
+      color: #fb923c;
+      text-shadow: 0 0 28px rgba(251, 146, 60, 0.4);
     }
-    @keyframes stamp-pop {
-      from { transform: scale(0.95) rotate(-2deg); }
-      to { transform: scale(1) rotate(0deg); }
+    .stamp-overlay.unsold .stamp-card {
+      border-color: rgba(251, 146, 60, 0.65);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 24px 80px rgba(0, 0, 0, 0.75),
+        0 0 70px rgba(251, 146, 60, 0.2);
+    }
+    .stamp-confetti {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .stamp-overlay.show.sold .stamp-confetti {
+      opacity: 1;
+    }
+    .stamp-confetti span {
+      position: absolute;
+      top: -5%;
+      width: 7px;
+      height: 12px;
+      border-radius: 2px;
+      opacity: 0.85;
+      animation: confetti-fall 2.5s linear infinite;
+    }
+    @keyframes confetti-fall {
+      0% { transform: translateY(-10%) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.9; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0.6; }
     }
     @media (max-width: 1080px) {
-      body { overflow: auto; }
-      .container { height: auto; }
       .teams-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .controls { grid-template-columns: 1fr 1fr 1fr; }
+      .stamp-sold-grid { grid-template-columns: 1fr; }
+      .player-live-row {
+        flex-direction: column;
+      }
+      .player-live-row .player-box,
+      .player-live-row .live-bid-panel {
+        flex: none;
+        width: 100%;
+        min-width: 0;
+      }
     }
   </style>
 </head>
@@ -371,21 +595,26 @@
         </div>
         <div class="top-actions">
           <button class="icon-btn" id="exportExcelBtn" type="button" title="Export Excel">⬇</button>
+          <button class="icon-btn icon-btn-danger" id="resetAllBtn" type="button" title="Reset all data">↻</button>
           <span class="live-badge">(( )) LIVE AUCTION</span>
         </div>
       </div>
       <p class="small" id="globalStats">Sold: 0 | Unsold: 0 | Total Players: 0</p>
+      <p class="small stream-hint" id="streamHint">On stream: center name = player on block → <strong>click team cards</strong> to bid (amount steps up) → <strong>Sell</strong> hammers to last bidder.</p>
       <div class="auction-grid">
-        <div class="player-box" id="playerName">Ready for auction</div>
+        <div class="player-live-row">
+          <div class="player-box" id="playerName">Ready for auction</div>
+          <div class="live-bid-panel" id="liveBidPanel">Bring a player on the block (Next Player) to start live bidding.</div>
+        </div>
         <p class="small" id="positionText">0 / 0 shown</p>
         <div class="controls">
           <div class="control">
-            <label for="teamSelect">Winning Team</label>
+            <label for="teamSelect">Winning Team (manual)</label>
             <select id="teamSelect"><option value="">Select Team</option></select>
           </div>
           <div class="control">
-            <label for="bidInput">Final Bid Amount</label>
-            <input id="bidInput" type="number" min="1" step="1" placeholder="Enter bid amount" />
+            <label for="bidInput">Bid amount (manual)</label>
+            <input id="bidInput" type="number" min="1000" step="1" placeholder="Or type bid" />
           </div>
           <button class="btn secondary" id="nextBtn" type="button">Next Player</button>
           <button class="btn" id="sellBtn" type="button">Sell Player</button>
@@ -429,23 +658,86 @@
     </section>
   </div>
   <div id="stampOverlay" class="stamp-overlay" aria-hidden="true">
+    <div class="stamp-backdrop"></div>
+    <div class="stamp-vignette"></div>
+    <div class="stamp-confetti" aria-hidden="true">
+      <span style="left:8%;background:#22c55e;animation-delay:0s"></span>
+      <span style="left:22%;background:#eab308;animation-delay:0.35s"></span>
+      <span style="left:38%;background:#38bdf8;animation-delay:0.15s"></span>
+      <span style="left:52%;background:#f472b6;animation-delay:0.5s"></span>
+      <span style="left:68%;background:#a78bfa;animation-delay:0.22s"></span>
+      <span style="left:84%;background:#4ade80;animation-delay:0.4s"></span>
+    </div>
     <div class="stamp-card">
+      <div class="stamp-ribbon">CRICKET AUCTION</div>
+      <p class="stamp-kicker" id="stampKicker"></p>
       <p class="stamp-title" id="stampTitle">SOLD</p>
-      <p class="stamp-line" id="stampLine1"></p>
-      <p class="stamp-line" id="stampLine2"></p>
+      <p class="stamp-player" id="stampPlayerName"></p>
+      <div id="stampSoldBlock" class="stamp-sold-grid">
+        <div class="stamp-stat">
+          <div class="stamp-stat-label">Winning franchise</div>
+          <div class="stamp-stat-value" id="stampTeamName"></div>
+        </div>
+        <div class="stamp-stat">
+          <div class="stamp-stat-label">Final bid</div>
+          <div class="stamp-stat-value bid" id="stampBidAmount"></div>
+        </div>
+      </div>
+      <p class="stamp-footer" id="stampFooterMsg"></p>
     </div>
   </div>
 
   <script>
     const players = [
-      "Prakash Kumar", "BAda Sujit", "Amiya Samal", "Guddu _007", "Adi",
-      "Asish asish candy", "Sipun Tripathy", "Asish Barik(Bunty)", "Subrata", "Raj",
-      "Dinesh Kumar", "kanhu prasad", "Raja barisalya", "Pradip Samal", "soumik ray",
-      "Soumitri Sethy", "Subham Das", "Nikhil Kumar Behera", "Subham Sky 156", "Satyabrata Kanha",
-      "Dolagobinda Das", "Pabitra nayak", "Satya Brata Khatei", "Pradeep Kumar(Padia)", "Jagan Das"
+      "Asish Barik",
+      "Raja Bhai",
+      "Pradip Samal",
+      "Jagan Das",
+      "Saumya",
+      "Sujit",
+      "Rashmi Ranjan Sethi",
+      "Manoj Kumar Jena",
+      "Satya (chadha satya)",
+      "Pratik Nayak",
+      "Amiya Samal",
+      "Guddu _007",
+      "Satyabrata Kanha",
+      "Dolagobinda Das",
+      "Soumitri Sethy",
+      "Raj",
+      "Rajesh Sai",
+      "Dinesh Kumar",
+      "kanhu prasad",
+      "Pabitra nayak",
+      "Prakash Kumar",
+      "Muna Behera",
+      "soumik ray",
+      "Nikhil Kumar Behera",
+      "Abhisek Dwibedi",
+      "Omm",
+      "Sraban Ku Patra",
+      "Raghunath Sahoo",
+      "Manas",
+      "Subham Das",
+      "Subham Sky 156",
+      "Satya Brata Khatei",
+      "Raja barisalya",
+      "Rahul Kumar",
+      "Sipun Tripathy",
+      "Rohan Biswal",
+      "Sandip Nayak",
+      "Lucky",
+      "Adi",
+      "Pradeep Kumar(Padia)",
+      "Anirudha Samal",
+      "Asish asish candy",
+      "Sai mohan",
+      "Bhismasen Pradhan",
+      "Abinash Mohanty"
     ];
     const TEAM_NAMES = ["RCB", "MM11", "OTW", "OTE"];
-    const TEAM_BUDGET = 1000;
+    const TEAM_BUDGET = 50000;
+    const BASE_PRICE = 1000;
     const MIN_PLAYERS = 12;
     const MAX_PLAYERS = 15;
     const TEAM_LOGO_SRC = {
@@ -454,7 +746,7 @@
       OTW: "./logos/otw.jpeg",
       OTE: "./logos/ote.png"
     };
-    const STORAGE_KEY = "cricket-auction-state-v1";
+    const STORAGE_KEY = "cricket-auction-state-v3-livebid";
     const teams = TEAM_NAMES.map((name) => ({ name, players: [], spend: 0 }));
     let index = 0;
     let currentPlayer = "";
@@ -462,9 +754,15 @@
     let soldCount = 0;
     let unsoldPlayers = [];
     let historyStack = [];
+    let liveBidAmount = 0;
+    let liveBidTeam = "";
+    const LIVE_BID_STEP_BELOW = 1000;
+    const LIVE_BID_STEP_ABOVE = 2000;
+    const LIVE_BID_THRESHOLD = 10000;
 
     const playerNameEl = document.getElementById("playerName");
     const positionTextEl = document.getElementById("positionText");
+    const liveBidPanelEl = document.getElementById("liveBidPanel");
     const globalStatsEl = document.getElementById("globalStats");
     const nextBtn = document.getElementById("nextBtn");
     const sellBtn = document.getElementById("sellBtn");
@@ -477,12 +775,26 @@
     const teamsMiniGrid = document.getElementById("teamsMiniGrid");
     const teamMatrixBody = document.getElementById("teamMatrixBody");
     const exportExcelBtn = document.getElementById("exportExcelBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
     const lastTxnTextEl = document.getElementById("lastTxnText");
     const stampOverlay = document.getElementById("stampOverlay");
     const stampTitleEl = document.getElementById("stampTitle");
-    const stampLine1El = document.getElementById("stampLine1");
-    const stampLine2El = document.getElementById("stampLine2");
+    const stampKickerEl = document.getElementById("stampKicker");
+    const stampPlayerNameEl = document.getElementById("stampPlayerName");
+    const stampSoldBlockEl = document.getElementById("stampSoldBlock");
+    const stampTeamNameEl = document.getElementById("stampTeamName");
+    const stampBidAmountEl = document.getElementById("stampBidAmount");
+    const stampFooterMsgEl = document.getElementById("stampFooterMsg");
     let stampTimer = null;
+    const STAMP_DISPLAY_MS = 5000;
+
+    function setPlayerSpotlight(active) {
+      if (active) {
+        playerNameEl.classList.add("player-spotlight");
+      } else {
+        playerNameEl.classList.remove("player-spotlight");
+      }
+    }
 
     function initTeamOptions() {
       TEAM_NAMES.forEach((teamName) => {
@@ -506,7 +818,9 @@
         index,
         currentPlayer,
         soldCount,
-        unsoldPlayers: [...unsoldPlayers]
+        unsoldPlayers: [...unsoldPlayers],
+        liveBidAmount,
+        liveBidTeam
       };
     }
     function applyState(state) {
@@ -518,10 +832,18 @@
       currentPlayer = state.currentPlayer;
       soldCount = state.soldCount;
       unsoldPlayers = [...state.unsoldPlayers];
+      liveBidAmount = typeof state.liveBidAmount === "number" ? state.liveBidAmount : 0;
+      liveBidTeam = typeof state.liveBidTeam === "string" ? state.liveBidTeam : "";
       playerNameEl.textContent = currentPlayer || (index < players.length ? "Click Next Player" : "Auction complete");
+      setPlayerSpotlight(Boolean(currentPlayer));
+      if (liveBidTeam && liveBidAmount >= BASE_PRICE) {
+        teamSelect.value = liveBidTeam;
+        bidInput.value = String(liveBidAmount);
+      }
       updateMeta();
       renderTeams();
       renderTeamMatrix();
+      updateLiveBidPanel();
       setButtonDisabledStyle(sellBtn, !currentPlayer);
       setButtonDisabledStyle(unsoldBtn, !currentPlayer);
       setButtonDisabledStyle(recallUnsoldBtn, currentPlayer || unsoldPlayers.length === 0);
@@ -566,19 +888,36 @@
     function setLastTransaction(message) {
       lastTxnTextEl.textContent = message;
     }
-    function showStamp(type, line1, line2) {
+    function showStamp(type, playerName, teamName, bidValue) {
       if (stampTimer) {
         clearTimeout(stampTimer);
       }
       stampOverlay.className = "stamp-overlay";
       stampOverlay.classList.add(type === "sold" ? "sold" : "unsold");
-      stampTitleEl.textContent = type === "sold" ? "SOLD" : "UNSOLD";
-      stampLine1El.textContent = line1 || "";
-      stampLine2El.textContent = line2 || "";
+      stampPlayerNameEl.textContent = playerName || "";
+
+      if (type === "sold") {
+        stampTitleEl.textContent = "SOLD";
+        stampKickerEl.textContent = "PLAYER SOLD";
+        stampSoldBlockEl.style.display = "grid";
+        stampTeamNameEl.textContent = teamName || "—";
+        stampBidAmountEl.textContent =
+          typeof bidValue === "number" && Number.isFinite(bidValue)
+            ? bidValue.toLocaleString("en-IN")
+            : String(bidValue ?? "—");
+        stampFooterMsgEl.textContent = "Hammer down — sale confirmed. Squad & purse updated on the board.";
+      } else {
+        stampTitleEl.textContent = "UNSOLD";
+        stampKickerEl.textContent = "GOES UNSOLD";
+        stampSoldBlockEl.style.display = "none";
+        stampFooterMsgEl.textContent =
+          "No winning bid at this price — player moves to Unsold pool (Recall Unsold when you bring them back).";
+      }
+
       stampOverlay.classList.add("show");
       stampTimer = setTimeout(() => {
         stampOverlay.classList.remove("show");
-      }, 2000);
+      }, STAMP_DISPLAY_MS);
     }
     function getTeamByName(name) {
       return teams.find((team) => team.name === name);
@@ -602,7 +941,17 @@
         const status = getTeamRuleStatus(team);
 
         const miniCard = document.createElement("article");
-        miniCard.className = "mini-team-card";
+        let cardClass = "mini-team-card";
+        if (!currentPlayer || isShuffling) {
+          cardClass += " mini-team-card--disabled";
+        } else if (team.name === liveBidTeam && liveBidAmount > 0) {
+          cardClass += " mini-team-card--leading";
+        }
+        miniCard.className = cardClass;
+        miniCard.dataset.team = team.name;
+        miniCard.setAttribute("role", "button");
+        miniCard.tabIndex = currentPlayer && !isShuffling ? 0 : -1;
+        miniCard.title = currentPlayer && !isShuffling ? "Click to bid with this team" : "Next a player first";
         const purseUsedPercent = Math.min(100, Math.round((team.spend / TEAM_BUDGET) * 100));
         const playersFillPercent = Math.min(100, Math.round((team.players.length / MAX_PLAYERS) * 100));
         miniCard.innerHTML = `
@@ -632,7 +981,8 @@
     }
     function renderTeamMatrix() {
       teamMatrixBody.innerHTML = "";
-      const maxRows = Math.max(1, ...teams.map((team) => team.players.length));
+      const maxSoldOnAnyTeam = Math.max(1, ...teams.map((team) => team.players.length));
+      const maxRows = Math.max(MIN_PLAYERS, maxSoldOnAnyTeam);
       for (let i = 0; i < maxRows; i += 1) {
         const row = document.createElement("tr");
         const rowCell = document.createElement("td");
@@ -655,6 +1005,52 @@
     function resetAuctionControls() {
       teamSelect.value = "";
       bidInput.value = "";
+      liveBidAmount = 0;
+      liveBidTeam = "";
+      updateLiveBidPanel();
+    }
+    function updateLiveBidPanel() {
+      if (!liveBidPanelEl) return;
+      if (!currentPlayer) {
+        liveBidPanelEl.innerHTML =
+          "Bring a player on the block (<strong>Next Player</strong>) — then click team cards to run the bid up.";
+        return;
+      }
+      if (liveBidAmount === 0) {
+        liveBidPanelEl.innerHTML = `<strong>Live bid</strong>: no bids yet. Click a team logo card — each click adds <strong>+${LIVE_BID_STEP_BELOW.toLocaleString("en-IN")}</strong> while total is under ${LIVE_BID_THRESHOLD.toLocaleString("en-IN")}, then <strong>+${LIVE_BID_STEP_ABOVE.toLocaleString("en-IN")}</strong> per click. <strong>Sell Player</strong> = hammer to last bidder at this amount.`;
+        return;
+      }
+      const nextInc = liveBidAmount < LIVE_BID_THRESHOLD ? LIVE_BID_STEP_BELOW : LIVE_BID_STEP_ABOVE;
+      liveBidPanelEl.innerHTML = `<span class="live-bid-amount">${liveBidAmount.toLocaleString("en-IN")}</span> · <strong>Leading</strong>: ${liveBidTeam} · Next click: <strong>+${nextInc.toLocaleString("en-IN")}</strong>`;
+    }
+    function registerTeamBid(teamName) {
+      if (!currentPlayer || isShuffling) {
+        setStatus("Bring a player on the block first.", "warn");
+        return;
+      }
+      const team = getTeamByName(teamName);
+      if (!team) return;
+      const increment = liveBidAmount < LIVE_BID_THRESHOLD ? LIVE_BID_STEP_BELOW : LIVE_BID_STEP_ABOVE;
+      const newBid = liveBidAmount + increment;
+      if (team.players.length >= MAX_PLAYERS) {
+        setStatus(`${teamName} cannot bid — squad already ${MAX_PLAYERS} players.`, "error");
+        return;
+      }
+      if (newBid > getRemainingBudget(team)) {
+        setStatus(
+          `${teamName} cannot bid ${newBid.toLocaleString("en-IN")} — only ${getRemainingBudget(team).toLocaleString("en-IN")} purse left.`,
+          "error"
+        );
+        return;
+      }
+      liveBidAmount = newBid;
+      liveBidTeam = teamName;
+      teamSelect.value = teamName;
+      bidInput.value = String(newBid);
+      updateLiveBidPanel();
+      renderTeams();
+      setStatus(`${teamName} leads at ${newBid.toLocaleString("en-IN")}!`, "success");
+      saveState();
     }
     function isAuctionComplete() {
       return index >= players.length && !currentPlayer;
@@ -667,6 +1063,7 @@
       }
       if (index >= players.length) {
         playerNameEl.textContent = "Auction complete";
+        setPlayerSpotlight(false);
         setStatus("No more players.", "success");
         setButtonDisabledStyle(nextBtn, true);
         setButtonDisabledStyle(sellBtn, true);
@@ -674,20 +1071,25 @@
       }
       isShuffling = true;
       playerNameEl.textContent = "Shuffling...";
+      setPlayerSpotlight(false);
       setStatus("Shuffling player...", "warn");
       setButtonDisabledStyle(nextBtn, true);
       setButtonDisabledStyle(sellBtn, true);
       setButtonDisabledStyle(unsoldBtn, true);
       setTimeout(() => {
+        resetAuctionControls();
         currentPlayer = players[index];
         index += 1;
         playerNameEl.textContent = currentPlayer;
-        setStatus(`Player ready: ${currentPlayer}`, "");
+        setPlayerSpotlight(true);
+        setStatus(`On the block: ${currentPlayer}`, "");
         setButtonDisabledStyle(nextBtn, false);
         setButtonDisabledStyle(sellBtn, false);
         setButtonDisabledStyle(unsoldBtn, false);
         setButtonDisabledStyle(recallUnsoldBtn, true);
         isShuffling = false;
+        updateLiveBidPanel();
+        renderTeams();
         updateMeta();
         saveState();
       }, 1000);
@@ -697,14 +1099,15 @@
         setStatus("Click Next Player first.", "error");
         return;
       }
-      const teamName = teamSelect.value;
-      const bidValue = Number(bidInput.value);
+      const useLiveBid = Boolean(liveBidTeam && liveBidAmount >= BASE_PRICE);
+      const teamName = useLiveBid ? liveBidTeam : teamSelect.value;
+      const bidValue = useLiveBid ? liveBidAmount : Number(bidInput.value);
       if (!teamName) {
-        setStatus("Please select winning team.", "error");
+        setStatus("Click team cards to bid, or pick a team manually — then Sell.", "error");
         return;
       }
-      if (!Number.isFinite(bidValue) || bidValue <= 0) {
-        setStatus("Enter valid bid amount.", "error");
+      if (!Number.isFinite(bidValue) || bidValue < BASE_PRICE) {
+        setStatus(`Bid must be at least base price ${BASE_PRICE}. Use team cards or enter amount.`, "error");
         return;
       }
       const team = getTeamByName(teamName);
@@ -727,13 +1130,15 @@
       soldCount += 1;
       setStatus(`${currentPlayer} sold to ${team.name} for ${bidValue}.`, "success");
       setLastTransaction(`${currentPlayer} sold to ${team.name} for ${bidValue}.`);
-      showStamp("sold", currentPlayer, `${team.name} - Bid ${bidValue}`);
+      showStamp("sold", currentPlayer, team.name, bidValue);
       currentPlayer = "";
       playerNameEl.textContent = index < players.length ? "Click Next Player" : "Auction complete";
+      setPlayerSpotlight(false);
       resetAuctionControls();
       updateMeta();
       renderTeams();
       renderTeamMatrix();
+      updateLiveBidPanel();
       setButtonDisabledStyle(sellBtn, true);
       setButtonDisabledStyle(unsoldBtn, true);
       setButtonDisabledStyle(recallUnsoldBtn, unsoldPlayers.length === 0);
@@ -753,14 +1158,17 @@
       unsoldPlayers.push(currentPlayer);
       setStatus(`${currentPlayer} moved to unsold pool.`, "warn");
       setLastTransaction(`${currentPlayer} marked unsold.`);
-      showStamp("unsold", currentPlayer, "Moved to Unsold Pool");
+      showStamp("unsold", currentPlayer);
       currentPlayer = "";
       playerNameEl.textContent = index < players.length ? "Click Next Player" : "Auction complete";
+      setPlayerSpotlight(false);
       resetAuctionControls();
       updateMeta();
       setButtonDisabledStyle(sellBtn, true);
       setButtonDisabledStyle(unsoldBtn, true);
       setButtonDisabledStyle(recallUnsoldBtn, false);
+      renderTeams();
+      updateLiveBidPanel();
       saveState();
     }
     function recallUnsoldPlayer() {
@@ -773,13 +1181,17 @@
         return;
       }
       pushHistory();
+      resetAuctionControls();
       currentPlayer = unsoldPlayers.shift();
       playerNameEl.textContent = currentPlayer;
-      setStatus(`Recalled unsold player: ${currentPlayer}`, "success");
+      setPlayerSpotlight(true);
+      setStatus(`Back on the block: ${currentPlayer}`, "success");
       setLastTransaction(`Recalled unsold player: ${currentPlayer}.`);
       setButtonDisabledStyle(sellBtn, false);
       setButtonDisabledStyle(unsoldBtn, false);
       setButtonDisabledStyle(recallUnsoldBtn, true);
+      updateLiveBidPanel();
+      renderTeams();
       updateMeta();
       saveState();
     }
@@ -807,11 +1219,50 @@
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     }
+    function resetAllFresh() {
+      if (!window.confirm("Clear all auction data (teams, bids, progress, unsold pool, undo history)? This cannot be undone.")) {
+        return;
+      }
+      if (stampTimer) {
+        clearTimeout(stampTimer);
+        stampTimer = null;
+      }
+      stampOverlay.className = "stamp-overlay";
+      localStorage.removeItem(STORAGE_KEY);
+      teams.forEach((team) => {
+        team.players = [];
+        team.spend = 0;
+      });
+      index = 0;
+      currentPlayer = "";
+      isShuffling = false;
+      soldCount = 0;
+      unsoldPlayers = [];
+      historyStack = [];
+      liveBidAmount = 0;
+      liveBidTeam = "";
+      playerNameEl.textContent = "Ready for auction";
+      setPlayerSpotlight(false);
+      resetAuctionControls();
+      setLastTransaction("No transaction yet.");
+      setStatus("Auction reset. Ready for a fresh start.", "success");
+      updateLiveBidPanel();
+      updateMeta();
+      renderTeams();
+      renderTeamMatrix();
+      setButtonDisabledStyle(nextBtn, false);
+      setButtonDisabledStyle(sellBtn, true);
+      setButtonDisabledStyle(unsoldBtn, true);
+      setButtonDisabledStyle(recallUnsoldBtn, true);
+      saveState();
+    }
     initTeamOptions();
     if (!loadState()) {
       renderTeams();
       renderTeamMatrix();
       updateMeta();
+      updateLiveBidPanel();
+      setPlayerSpotlight(false);
       setButtonDisabledStyle(sellBtn, true);
       setButtonDisabledStyle(unsoldBtn, true);
       setButtonDisabledStyle(recallUnsoldBtn, true);
@@ -823,6 +1274,12 @@
     recallUnsoldBtn.addEventListener("click", recallUnsoldPlayer);
     undoBtn.addEventListener("click", undoLast);
     exportExcelBtn.addEventListener("click", exportToExcel);
+    resetAllBtn.addEventListener("click", resetAllFresh);
+    teamsMiniGrid.addEventListener("click", (event) => {
+      const card = event.target.closest(".mini-team-card");
+      if (!card || !card.dataset.team) return;
+      registerTeamBid(card.dataset.team);
+    });
   </script>
 </body>
 </html>
